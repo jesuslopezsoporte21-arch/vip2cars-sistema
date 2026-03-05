@@ -165,3 +165,5 @@ Asegurarse de actualizar .env con los datos correctos de la base de datos.
 Si se quiere persistencia de datos, mantener el volumen mysql_data o crear uno nuevo.
 
 el usuario es admin@vip2cars.com y contraseña admin123
+
+LA BD ES vip2cars.sql
