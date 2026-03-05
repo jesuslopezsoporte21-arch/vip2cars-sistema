@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Servicio de PHP
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: vip2cars_app
+    working_dir: /var/www
+    volumes:
+      - ./src:/var/www  # Comparto mi código con el contenedor
+    depends_on:
+      - mysql
+
+  # Servicio de Nginx
+  nginx:
+    image: nginx:alpine
+    container_name: vip2cars_nginx
+    ports:
+      - "8000:80"  # Accedo desde localhost:8000
+    volumes:
+      - ./src:/var/www  # Misma carpeta compartida
+      - ./docker/nginx:/etc/nginx/conf.d  # Configuración de Nginx
+    depends_on:
+      - app
+
+  #Servicio de Node
+  node:
+    image: node:20
+    container_name: vip2cars_node
+    working_dir: /var/www
+    volumes:
+      - ./src:/var/www
+    command: tail -f /dev/null
+
+  # Servicio de MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: vip2cars_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vip2cars  # Base de datos que se crea automáticamente
+      MYSQL_USER: vip2cars
+      MYSQL_PASSWORD: vip2cars123
+    ports:
+      - "3307:3306"  # Puerto diferente por si tengo MySQL local
+    volumes:
+      - mysql_data:/var/lib/mysql  # Así los datos no se pierden
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: vip2cars_phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      - mysql
+      
+volumes:
+  mysql_data:  # Volumen persistente para la base de datos
